@@ -1,95 +1,134 @@
+import { ArrowLeft, Check, Plus, Truck } from 'lucide-react';
 import { motion } from 'motion/react';
-import { STORE_CONFIG } from '../config/store';
+import { HERO_PACK_BULLETS, STORE_CONFIG } from '../config/store';
+import { useCart } from '../context/CartContext';
+import { FloatingLeafAccent } from './BotanicalOrnament';
 import { SafeImage } from './SafeImage';
 
-export function Hero() {
-  return (
-    <>
-      <section className="relative overflow-hidden bg-[#F7F3EA] pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
-        {/* Soft warm sunlit radial halo behind the centered product */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2 w-[560px] h-[560px] rounded-full bg-[radial-gradient(circle,rgba(232,221,196,0.72)_0%,rgba(247,243,234,0)_70%)]"
-        />
+interface HeroProps {
+  onOrderNow: () => void;
+}
 
-        <div className="relative max-w-[820px] mx-auto px-4 sm:px-6 text-center">
+export function Hero({ onOrderNow }: HeroProps) {
+  const { addPackToCart } = useCart();
+
+  return (
+    <section className="relative overflow-hidden bg-white pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24 border-b border-[#1F2421]/6">
+      {/* Subtle floating leaf decorations on white studio canvas */}
+      <FloatingLeafAccent className="pointer-events-none hidden md:block absolute top-8 end-12 w-16 h-16 opacity-65" />
+      <FloatingLeafAccent flip className="pointer-events-none hidden lg:block absolute -bottom-4 -start-4 w-32 h-32 opacity-75" />
+
+      <div className="relative max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Pure-White Pack Image Column — Seamlessly blends with white site background */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="order-1 lg:order-2 lg:col-span-6 flex items-center justify-center"
+          >
+            <div className="relative w-full max-w-[460px] aspect-square bg-white flex items-center justify-center">
+              <SafeImage
+                src={STORE_CONFIG.packStudioImage}
+                alt={STORE_CONFIG.packStudioAlt}
+                loading="eager"
+                fallbackTitle="ORAVIA 3-Piece Pack"
+                className="w-full h-full object-contain"
+              />
+            </div>
+          </motion.div>
+
+          {/* Pack Copy Column — Opposite the Pack Image */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-center"
+            transition={{ duration: 0.45, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            className="order-2 lg:order-1 lg:col-span-6 flex flex-col justify-center"
           >
-            {/* Centered Rounded Product Card */}
-            <div className="w-[210px] sm:w-[245px] md:w-[260px] aspect-square rounded-2xl overflow-hidden bg-[#EFE7D8] border border-[#B28C4A]/35 shadow-[0_22px_48px_-16px_rgba(22,38,29,0.28)] mb-7">
-              <SafeImage
-                src={STORE_CONFIG.productImage}
-                alt={STORE_CONFIG.productImageAlt}
-                loading="eager"
-                fallbackTitle="ORAVIA 50g"
-                className="w-full h-full object-cover object-[50%_70%]"
-              />
-            </div>
-
-            {/* Brushed Gold Brand Title */}
-            <p
-              dir="ltr"
-              className="text-xl sm:text-2xl font-bold tracking-[0.22em] uppercase text-[#C4A35A] mb-2"
-            >
-              {STORE_CONFIG.brandName}
+            <p className="text-xs sm:text-sm font-medium text-[#5B9144] mb-3">
+              {STORE_CONFIG.brandName} · باك متكامل من 3 منتجات طبيعية
             </p>
 
-            {/* Primary Centered Headline */}
             <h1
               style={{ textWrap: 'balance' }}
-              className="text-3xl sm:text-5xl font-bold leading-[1.25] text-[#1B3B2B] mb-2.5"
+              className="text-3xl sm:text-5xl font-bold leading-[1.2] text-[#1F2421] mb-4"
             >
-              عناية طبيعية بفمك كل يوم
+              العناية الكاملة بالفم وتبييض الأسنان
             </h1>
 
-            {/* Quiet Subtitle */}
-            <p className="text-xs sm:text-sm text-[#5A685E] mb-6">
-              {STORE_CONFIG.productName} · {STORE_CONFIG.productSpec}
+            <p className="text-sm sm:text-base leading-[1.8] text-[#5C665F] max-w-xl mb-6">
+              باك عملي متكامل يجمع بين بودرة أورافيا 50غ، جل الأعشاب مسكال، وفرشاة الخيزران الطبيعية ليمنحك روتين عناية يومي شامل في علبة واحدة.
             </p>
 
-            {/* Centered Supporting Copy */}
-            <p className="text-base sm:text-lg leading-[1.8] text-[#4C5C52] max-w-xl mx-auto mb-8">
-              بودرة المسواك الطبيعية من ORAVIA بتركيبة ناعمة مستوحاة من الطبيعة، تمنحك نظافة يومية لطيفة وإحساساً متجدداً بالانتعاش.
-            </p>
+            {/* Core Pack Benefits opposite the Pack photo */}
+            <ul className="space-y-3 mb-7">
+              {HERO_PACK_BULLETS.map((bullet) => (
+                <li
+                  key={bullet.title}
+                  className="flex items-start gap-3 bg-white border border-[#1F2421]/8 rounded-2xl px-4 py-3"
+                >
+                  <span className="mt-0.5 w-5 h-5 rounded-full bg-[#E2ECE0] text-[#467633] flex items-center justify-center shrink-0">
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <span className="block text-sm sm:text-base font-semibold text-[#1F2421]">
+                      {bullet.title}
+                    </span>
+                    <span className="block text-xs sm:text-sm text-[#5C665F]">
+                      {bullet.detail}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
 
-            {/* Prominent Forest Green CTA Button */}
-            <a
-              href="#order"
-              className="inline-flex items-center justify-center whitespace-nowrap bg-[#1B3B2B] hover:bg-[#132B1F] text-[#FAF6EE] px-9 py-4 rounded-xl text-base sm:text-lg font-semibold shadow-[0_14px_30px_-12px_rgba(27,59,43,0.5)] transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B3B2B]"
-            >
-              اطلب الآن · الدفع عند الاستلام ({STORE_CONFIG.priceMAD} {STORE_CONFIG.currencyLabel})
-            </a>
+            {/* Price & Free Delivery Strip */}
+            <div className="flex flex-wrap items-center gap-4 mb-7 pb-6 border-b border-[#1F2421]/8">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-3xl sm:text-4xl font-bold text-[#1F2421] tabular-nums-ar">
+                  {STORE_CONFIG.priceMAD}
+                </span>
+                <span className="text-base font-semibold text-[#5B9144]">
+                  {STORE_CONFIG.currencyLabel}
+                </span>
+              </div>
 
-            {/* Unboxed Trust & Free Shipping Note */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#5A685E]">
-              <span className="font-medium text-[#1B3B2B]">توصيل مجاني لجميع مدن المغرب</span>
-              <span aria-hidden="true" className="text-[#B28C4A]">·</span>
-              <span>السعر {STORE_CONFIG.priceMAD} {STORE_CONFIG.currencyLabel} فقط</span>
-              <span aria-hidden="true" className="text-[#B28C4A]">·</span>
-              <span>الدفع عند الاستلام</span>
+              <span aria-hidden="true" className="text-[#5C665F]/40">·</span>
+
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-[#5C665F]">
+                <Truck className="w-4 h-4 text-[#5B9144] shrink-0" aria-hidden="true" />
+                <span className="font-medium text-[#1F2421]">{STORE_CONFIG.shippingLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>الدفع عند الاستلام</span>
+              </div>
+            </div>
+
+            {/* Action Buttons: Order Now (Dedicated Checkout Page) + Add to Cart */}
+            <div className="flex flex-wrap items-center gap-3.5">
+              <button
+                type="button"
+                onClick={onOrderNow}
+                className="group inline-flex items-center justify-center gap-2.5 whitespace-nowrap shrink-0 bg-[#5B9144] hover:bg-[#467633] text-white px-8 py-3.5 text-sm sm:text-base font-semibold rounded-full shadow-[0_12px_24px_-10px_rgba(91,145,68,0.55)] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#5B9144]"
+              >
+                <span>اطلب الآن</span>
+                <ArrowLeft
+                  className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-1"
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => addPackToCart({ quantity: 1, openCart: true })}
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 px-6 py-3.5 text-sm sm:text-base font-medium text-[#1F2421] bg-white border border-[#5B9144] hover:bg-[#EEF4EC] rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B9144]"
+              >
+                <Plus className="w-4 h-4 text-[#5B9144]" aria-hidden="true" />
+                <span>أضف إلى السلة</span>
+              </button>
             </div>
           </motion.div>
         </div>
-      </section>
-
-      {/* Architectural Forest Green Offer Strip */}
-      <div className="bg-[#152C21] border-y border-[#C8A464]/30 py-3.5">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2 text-xs sm:text-sm text-[#E6DCC8]">
-          <span>بودرة المسواك الطبيعية · 50 غرام</span>
-          <span aria-hidden="true" className="text-[#C8A464]">·</span>
-          <span className="text-[#DFC086] font-medium">توصيل مجاني لجميع مدن المغرب</span>
-          <span aria-hidden="true" className="text-[#C8A464]">·</span>
-          <span>الدفع عند الاستلام</span>
-          <span aria-hidden="true" className="text-[#C8A464]">·</span>
-          <span className="text-[#DFC086] font-semibold tabular-nums-ar">
-            {STORE_CONFIG.priceMAD} {STORE_CONFIG.currencyLabel}
-          </span>
-        </div>
       </div>
-    </>
+    </section>
   );
 }

@@ -1,9 +1,13 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
-import { FAQ_ITEMS } from '../config/store';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { FAQ_ITEMS, STORE_CONFIG } from '../config/store';
 import { BotanicalDivider } from './BotanicalOrnament';
 
-export function FaqSection() {
+interface FaqSectionProps {
+  onOrderNow: () => void;
+}
+
+export function FaqSection({ onOrderNow }: FaqSectionProps) {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
 
   const toggleItem = (id: string) => {
@@ -13,22 +17,22 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="py-16 sm:py-24 bg-[#FDFBF7] border-t border-[#B28C4A]/20"
+      className="py-16 sm:py-24 bg-white border-t border-[#1F2421]/6"
     >
       <div className="max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-          <p className="text-xs sm:text-sm font-medium text-[#7A6234] mb-2">
+          <p className="text-xs sm:text-sm font-medium text-[#5B9144] mb-2">
             الأسئلة الشائعة
           </p>
           <h2
             style={{ textWrap: 'balance' }}
-            className="font-editorial text-3xl sm:text-4xl font-bold text-[#16261D] mb-3"
+            className="text-2xl sm:text-4xl font-bold text-[#1F2421] mb-2"
           >
-            إجابات واضحة قبل الطلب
+            إجابات واضحة حول الباك
           </h2>
-          <BotanicalDivider variant="light" />
-          <p className="text-sm sm:text-base text-[#4C5C52] mt-3">
-            كل ما تحتاج معرفته حول بودرة المسواك، عدد مرات الاستخدام، والتوصيل المجاني في المغرب.
+          <BotanicalDivider />
+          <p className="text-sm sm:text-base text-[#5C665F] mt-3">
+            كل ما يخص المنتجات الثلاثة، طريقة الاستعمال اليومي، والتوصيل المجاني لجميع مدن المغرب.
           </p>
         </div>
 
@@ -41,10 +45,10 @@ export function FaqSection() {
             return (
               <div
                 key={item.id}
-                className={`rounded-2xl transition-colors duration-150 ${
+                className={`rounded-2xl transition-colors duration-150 bg-white ${
                   isOpen
-                    ? 'bg-[#FAF6EE] border border-[#B28C4A]/60 shadow-[0_14px_30px_-20px_rgba(22,38,29,0.18)]'
-                    : 'bg-[#FAF6EE]/70 border border-[#1B3B2B]/12 hover:border-[#B28C4A]/40'
+                    ? 'border border-[#5B9144] shadow-[0_14px_30px_-20px_rgba(31,36,33,0.14)]'
+                    : 'border border-[#1F2421]/10 hover:border-[#5B9144]/50'
                 }`}
               >
                 <h3>
@@ -54,19 +58,19 @@ export function FaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(item.id)}
-                    className="w-full text-right px-5 sm:px-7 py-5 flex items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3B2B] rounded-2xl"
+                    className="w-full text-right px-5 sm:px-7 py-5 flex items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B9144] rounded-2xl"
                   >
                     <span className="flex items-center gap-4">
-                      <span className="font-editorial text-lg sm:text-xl font-bold text-[#B28C4A] tabular-nums-ar shrink-0">
+                      <span className="text-lg sm:text-xl font-bold text-[#5B9144] tabular-nums-ar shrink-0">
                         {item.index}
                       </span>
-                      <span className="text-sm sm:text-base font-semibold text-[#16261D]">
+                      <span className="text-sm sm:text-base font-semibold text-[#1F2421]">
                         {item.question}
                       </span>
                     </span>
                     <ChevronDown
                       aria-hidden="true"
-                      className={`w-5 h-5 text-[#1B3B2B] shrink-0 transition-transform duration-200 ${
+                      className={`w-5 h-5 text-[#5B9144] shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -78,7 +82,7 @@ export function FaqSection() {
                     id={panelId}
                     role="region"
                     aria-labelledby={buttonId}
-                    className="px-5 sm:px-7 pb-6 pt-1 text-sm leading-[1.85] text-[#4C5C52] sm:ps-[60px]"
+                    className="px-5 sm:px-7 pb-6 pt-1 text-sm leading-[1.85] text-[#5C665F] sm:ps-[60px]"
                   >
                     {item.answer}
                   </div>
@@ -89,12 +93,17 @@ export function FaqSection() {
         </div>
 
         <div className="mt-10 text-center">
-          <a
-            href="#order"
-            className="inline-flex items-center justify-center whitespace-nowrap bg-[#1B3B2B] text-[#FAF6EE] hover:bg-[#132B1F] px-7 py-3.5 text-sm sm:text-base font-medium rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3B2B]"
+          <button
+            type="button"
+            onClick={onOrderNow}
+            className="group inline-flex items-center justify-center gap-2 whitespace-nowrap bg-[#5B9144] hover:bg-[#467633] text-white px-8 py-3.5 text-sm sm:text-base font-semibold rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B9144]"
           >
-            أكمل طلبك الآن · 135 درهم شامل التوصيل
-          </a>
+            <span>اطلب الآن · {STORE_CONFIG.priceMAD} {STORE_CONFIG.currencyLabel} شامل التوصيل</span>
+            <ArrowLeft
+              className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-1"
+              aria-hidden="true"
+            />
+          </button>
         </div>
       </div>
     </section>

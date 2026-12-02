@@ -4,15 +4,15 @@ interface BrandMarkProps {
 }
 
 export function BrandMark({ variant = 'dark', className = '' }: BrandMarkProps) {
-  const textColor = variant === 'light' ? 'text-[#FAF6EE]' : 'text-[#16261D]';
-  const leafFill = variant === 'light' ? '#C8A464' : '#1B3B2B';
-  const leafAccent = variant === 'light' ? '#FAF6EE' : '#B28C4A';
+  const textColor = variant === 'light' ? 'text-white' : 'text-[#1F2421]';
+  const leafFill = variant === 'light' ? '#95C47E' : '#5B9144';
+  const leafAccent = variant === 'light' ? '#E2ECE0' : '#467633';
 
   return (
     <span className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 ${className}`}>
       <svg
-        width="28"
-        height="24"
+        width="26"
+        height="22"
         viewBox="0 0 36 30"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -35,7 +35,7 @@ export function BrandMark({ variant = 'dark', className = '' }: BrandMarkProps) 
       </svg>
       <span
         dir="ltr"
-        className={`font-editorial text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase ${textColor}`}
+        className={`text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase ${textColor}`}
       >
         ORAVIA
       </span>

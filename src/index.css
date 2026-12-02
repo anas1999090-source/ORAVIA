@@ -4,25 +4,23 @@
   --font-display: "Amiri", Georgia, serif;
   --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
 
-  --color-forest-950: #0f2218;
-  --color-forest-900: #152c21;
-  --color-forest-800: #1b3b2b;
-  --color-forest-700: #254d39;
-  --color-ivory-50: #fdfbf7;
-  --color-ivory-100: #faf6ee;
-  --color-beige-200: #f2ece0;
-  --color-beige-300: #e6dcc8;
-  --color-gold-400: #c8a464;
-  --color-gold-500: #b28c4a;
-  --color-ink-900: #16261d;
-  --color-ink-600: #4c5c52;
+  --color-herbal-700: #467633;
+  --color-herbal-600: #5b9144;
+  --color-herbal-500: #6fa358;
+  --color-sage-100: #eef4ec;
+  --color-sage-200: #e2ece0;
+  --color-studio-50: #ffffff;
+  --color-studio-100: #ffffff;
+  --color-studio-200: #f4f6f3;
+  --color-ink-900: #1f2421;
+  --color-ink-600: #5c665f;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #faf6ee;
-    color: #16261d;
+    background-color: #ffffff;
+    color: #1f2421;
   }
 
   h1,
@@ -34,6 +32,11 @@
 
 .tabular-nums-ar {
   font-variant-numeric: tabular-nums;
+}
+
+.studio-grid-lines {
+  background-image: linear-gradient(to left, rgba(31, 36, 33, 0.035) 1px, transparent 1px);
+  background-size: 25% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
