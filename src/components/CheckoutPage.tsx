@@ -18,6 +18,7 @@ import {
   STORE_CONFIG,
 } from '../config/store';
 import { useCart } from '../context/CartContext';
+import { saveOrderToSupabase } from '../lib/supabase';
 import { trackInitiateCheckout, trackPurchase } from '../utils/metaPixel';
 import { BotanicalDivider } from './BotanicalOrnament';
 import { SafeImage } from './SafeImage';
@@ -77,6 +78,7 @@ export function CheckoutPage({ onBackToStore }: CheckoutPageProps) {
     quantity: number;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const checkoutTrackedRef = useRef(false);
 
   // Guarantee the customer sees their Pack recorded in the cart on the checkout page
@@ -125,8 +127,9 @@ export function CheckoutPage({ onBackToStore }: CheckoutPageProps) {
     return nextErrors;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
 
     const validationErrors = validate();
     setErrors(validationErrors);
@@ -135,49 +138,66 @@ export function CheckoutPage({ onBackToStore }: CheckoutPageProps) {
       return;
     }
 
-    // Fire Meta Pixel Purchase event
-    trackPurchase({
-      contentName: STORE_CONFIG.packName,
-      value: effectiveTotalMAD,
-      quantity: effectiveQty,
-    });
+    setIsSubmitting(true);
 
-    const lines = [
-      `السلام عليكم، أود تأكيد طلبي من سلة المشتريات (${STORE_CONFIG.packName}):`,
-      `- بودرة أورافيا الطبيعية للأسنان 50غ`,
-      `- معجون الأعشاب مسكال`,
-      `- فرشاة أسنان الخيزران الطبيعية`,
-      `---------------------------`,
-      `الاسم الكامل: ${form.fullName.trim()}`,
-      `رقم الهاتف: ${normalizeMoroccanPhone(form.phone)}`,
-      `المدينة: ${resolvedCity}`,
-      `عنوان التوصيل: ${form.address.trim()}`,
-      `الكمية المسجلة في السلة: ${effectiveQty}`,
-      `التوصيل: مجاني (جميع مدن المغرب)`,
-      `السعر الإجمالي: ${effectiveTotalMAD} ${STORE_CONFIG.currencyLabel} (${STORE_CONFIG.currencyCode}) شامل التوصيل`,
-      `طريقة الدفع: الدفع عند الاستلام`,
-    ];
+    try {
+      await saveOrderToSupabase({
+        fullName: form.fullName.trim(),
+        phone: normalizeMoroccanPhone(form.phone),
+        city: resolvedCity,
+        address: form.address.trim(),
+        packName: STORE_CONFIG.packName,
+        quantity: effectiveQty,
+        unitPriceMAD: STORE_CONFIG.priceMAD,
+        totalMAD: effectiveTotalMAD,
+      });
 
-    const message = lines.join('\n');
-    const cleanWhatsapp = STORE_CONFIG.whatsappNumber.replace(/\D/g, '');
-    const whatsappUrl = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(message)}`;
+      // Fire Meta Pixel Purchase event
+      trackPurchase({
+        contentName: STORE_CONFIG.packName,
+        value: effectiveTotalMAD,
+        quantity: effectiveQty,
+      });
 
-    setCopied(false);
-    setPreparedOrder({
-      message,
-      whatsappUrl,
-      resolvedCity,
-      totalMAD: effectiveTotalMAD,
-      quantity: effectiveQty,
-    });
+      const lines = [
+        `السلام عليكم، أود تأكيد طلبي من سلة المشتريات (${STORE_CONFIG.packName}):`,
+        `- بودرة أورافيا الطبيعية للأسنان 50غ`,
+        `- معجون الأعشاب مسكال`,
+        `- فرشاة أسنان الخيزران الطبيعية`,
+        `---------------------------`,
+        `الاسم الكامل: ${form.fullName.trim()}`,
+        `رقم الهاتف: ${normalizeMoroccanPhone(form.phone)}`,
+        `المدينة: ${resolvedCity}`,
+        `عنوان التوصيل: ${form.address.trim()}`,
+        `الكمية المسجلة في السلة: ${effectiveQty}`,
+        `التوصيل: مجاني (جميع مدن المغرب)`,
+        `السعر الإجمالي: ${effectiveTotalMAD} ${STORE_CONFIG.currencyLabel} (${STORE_CONFIG.currencyCode}) شامل التوصيل`,
+        `طريقة الدفع: الدفع عند الاستلام`,
+      ];
 
-    const link = document.createElement('a');
-    link.href = whatsappUrl;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      const message = lines.join('\n');
+      const cleanWhatsapp = STORE_CONFIG.whatsappNumber.replace(/\D/g, '');
+      const whatsappUrl = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(message)}`;
+
+      setCopied(false);
+      setPreparedOrder({
+        message,
+        whatsappUrl,
+        resolvedCity,
+        totalMAD: effectiveTotalMAD,
+        quantity: effectiveQty,
+      });
+
+      const link = document.createElement('a');
+      link.href = whatsappUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopyMessage = async () => {
@@ -592,10 +612,13 @@ export function CheckoutPage({ onBackToStore }: CheckoutPageProps) {
 
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-2.5 bg-[#5B9144] hover:bg-[#467633] text-white px-6 py-4 text-base font-semibold rounded-full shadow-[0_14px_28px_-12px_rgba(91,145,68,0.55)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#5B9144]"
+                  disabled={isSubmitting}
+                  className="w-full flex items-center justify-center gap-2.5 bg-[#5B9144] hover:bg-[#467633] disabled:opacity-70 text-white px-6 py-4 text-base font-semibold rounded-full shadow-[0_14px_28px_-12px_rgba(91,145,68,0.55)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#5B9144]"
                 >
                   <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                  <span>تأكيد الطلب وإرساله عبر واتساب</span>
+                  <span>
+                    {isSubmitting ? 'جاري تسجيل الطلب...' : 'تأكيد الطلب وإرساله عبر واتساب'}
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums-ar">
                     {effectiveTotalMAD} {STORE_CONFIG.currencyLabel}
